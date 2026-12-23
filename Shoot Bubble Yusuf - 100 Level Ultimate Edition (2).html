@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shoot Bubble Yusuf — 100 Level Ultimate Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04020a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+    .font-cyber {
+      font-family: 'Orbitron', sans-serif;
+    }
+    .neon-text {
+      text-shadow: 0 0 8px rgba(0, 243, 255, 0.85), 0 0 20px rgba(0, 243, 255, 0.45);
+    }
+    .neon-pink {
+      text-shadow: 0 0 8px rgba(255, 0, 170, 0.85), 0 0 20px rgba(255, 0, 170, 0.45);
+    }
+    .neon-gold {
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.9), 0 0 18px rgba(250, 204, 21, 0.5);
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      max-height: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #090514;
+      border-left: 1px solid rgba(0, 243, 255, 0.28);
+      border-right: 1px solid rgba(0, 243, 255, 0.28);
+      box-shadow: 0 0 42px rgba(0, 243, 255, 0.16);
+      position: relative;
+      transition: background 0.6s ease;
+    }
+    @media (min-width: 500px) and (min-height: 680px) {
+      .game-shell {
+        height: calc(100% - 18px);
+        margin-top: 9px;
+        border: 1px solid rgba(0, 243, 255, 0.38);
+        border-radius: 24px;
+        overflow: hidden;
+      }
+    }
+    .cyber-btn {
+      background: linear-gradient(135deg, #00f3ff 0%, #7c3aed 55%, #ff00aa 100%);
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.48), inset 0 1px 0 rgba(255,255,255,0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .cyber-btn:active {
+      transform: scale(0.95);
+      filter: brightness(1.12);
+    }
+    .hud-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.15);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .hud-btn:active {
+      transform: scale(0.92);
+      background: rgba(0, 243, 255, 0.22);
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+    .overlay-backdrop {
+      background: rgba(5, 3, 16, 0.86);
+      backdrop-filter: blur(8px);
+    }
+    .pulse-ring {
+      animation: pulseRing 2.1s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.38); }
+      50% { box-shadow: 0 0 28px rgba(0, 243, 255, 0.72); }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+  <div id="gameShell" class="game-shell">
+    <!-- Header HUD -->
+    <header class="px-3 pt-2.5 pb-2 border-b border-cyan-400/25 bg-slate-950/70 shrink-0 z-10">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-cyber tracking-[0.18em] text-yellow-300 neon-gold uppercase truncate">
+              ★ Yusuf Akhtar ★
+            </span>
+            <span id="bonusBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-cyber font-black uppercase tracking-wider bg-amber-500/30 border border-yellow-300 text-yellow-200">
+              💣 BONUS
+            </span>
+            <span id="tierBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-cyber font-black uppercase tracking-wider border">
+              FAST
+            </span>
+          </div>
+          <h1 class="text-sm sm:text-base font-cyber font-black text-cyan-300 neon-text leading-tight truncate">
+            SHOOT BUBBLE YUSUF
+          </h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="soundBtn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-200" title="Toggle Sound">🔊</button>
+          <button id="pauseBtn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-200" title="Pause">⏸</button>
+          <button id="restartBtn" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-pink-300" title="Restart">↻</button>
+        </div>
+      </div>
+
+      <!-- Primary Stats Bar -->
+      <div class="grid grid-cols-4 gap-1.5 mt-2 text-center">
+        <div class="rounded-lg bg-slate-900/85 border border-cyan-500/25 py-1 px-1">
+          <div class="text-[9px] text-cyan-300/80 font-semibold uppercase tracking-wider">Score</div>
+          <div id="scoreVal" class="text-xs sm:text-sm font-cyber font-bold text-white">0</div>
+        </div>
+        <div class="rounded-lg bg-slate-900/85 border border-yellow-400/25 py-1 px-1">
+          <div class="text-[9px] text-yellow-300/80 font-semibold uppercase tracking-wider">Best</div>
+          <div id="highScoreVal" class="text-xs sm:text-sm font-cyber font-bold text-yellow-300">0</div>
+        </div>
+        <div class="rounded-lg bg-slate-900/85 border border-purple-400/25 py-1 px-1">
+          <div class="text-[9px] text-purple-300/80 font-semibold uppercase tracking-wider">Level</div>
+          <div id="levelVal" class="text-[11px] sm:text-xs font-cyber font-bold text-purple-200">1 / 100</div>
+        </div>
+        <div class="rounded-lg bg-slate-900/85 border border-pink-400/25 py-1 px-1">
+          <div class="text-[9px] text-pink-300/80 font-semibold uppercase tracking-wider">Lives</div>
+          <div id="livesVal" class="text-xs font-bold text-pink-400">❤️ 3</div>
+        </div>
+      </div>
+
+      <!-- Active Power-Up Timers Bar -->
+      <div id="activePowersBar" class="flex items-center gap-1.5 mt-1.5 min-h-[18px] flex-wrap"></div>
+    </header>
+
+    <!-- Main Playfield -->
+    <main class="relative flex-1 w-full min-h-0 overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Floating Toast Banner -->
+      <div id="toastBanner" class="pointer-events-none hidden absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-slate-950/90 border border-yellow-300/85 text-[10px] sm:text-[11px] font-cyber font-bold text-yellow-200 neon-gold whitespace-nowrap z-10 text-center shadow-lg">
+        🎁 NEW THEME!
+      </div>
+
+      <!-- Start Overlay -->
+      <div id="startOverlay" class="overlay-backdrop absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-20 overflow-y-auto">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-pink-500 flex items-center justify-center text-3xl mb-2 pulse-ring border-2 border-white/60">
+          😄
+        </div>
+        <div class="px-3 py-0.5 rounded-full bg-yellow-400/15 border border-yellow-300/50 text-[10px] font-cyber tracking-[0.18em] text-yellow-300 neon-gold mb-1.5">
+          YUSUF AKHTAR • 100 LEVELS
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-cyber font-black text-cyan-300 neon-text leading-tight">
+          SHOOT BUBBLE
+        </h2>
+        <div class="text-xl sm:text-2xl font-cyber font-black text-pink-400 neon-pink mb-2">
+          YUSUF
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-300 max-w-xs mb-3 leading-relaxed">
+          New <span class="text-cyan-300 font-bold">Background &amp; Ball Color</span> every 5 levels, <span class="text-yellow-300 font-bold">💣 Bonus Bomb</span> every 5 levels (up to 85), and extreme speed at 50, 60, 90, 99 &amp; 100!
+        </p>
+
+        <!-- Power-Up Legend -->
+        <div class="w-full max-w-xs grid grid-cols-5 gap-1 text-[9.5px] font-cyber mb-4">
+          <div class="rounded-lg bg-cyan-950/90 border border-cyan-400/70 py-1.5 px-0.5">
+            <div class="font-black text-cyan-300 text-xs">W</div>
+            <div class="text-[8px] text-cyan-100">Big Pad</div>
+          </div>
+          <div class="rounded-lg bg-emerald-950/90 border border-lime-400/70 py-1.5 px-0.5">
+            <div class="font-black text-lime-300 text-xs">I</div>
+            <div class="text-[8px] text-lime-100">+1 Life</div>
+          </div>
+          <div class="rounded-lg bg-red-950/90 border border-orange-400/70 py-1.5 px-0.5">
+            <div class="font-black text-orange-300 text-xs">F</div>
+            <div class="text-[8px] text-orange-100">Fast!</div>
+          </div>
+          <div class="rounded-lg bg-yellow-950/90 border border-yellow-300/70 py-1.5 px-0.5">
+            <div class="font-black text-yellow-300 text-xs">M</div>
+            <div class="text-[8px] text-yellow-100">Smiley</div>
+          </div>
+          <div class="rounded-lg bg-purple-950/90 border border-fuchsia-400/70 py-1.5 px-0.5">
+            <div class="font-black text-fuchsia-300 text-[10px] leading-4">Yusuf</div>
+            <div class="text-[8px] text-fuchsia-100">3 Balls</div>
+          </div>
+        </div>
+
+        <button id="startBtn" class="cyber-btn rounded-full px-9 py-3.5 font-cyber font-black text-sm sm:text-base text-white tracking-wider uppercase cursor-pointer">
+          ▶ Start Game
+        </button>
+        <div id="bestLevelHint" class="mt-2.5 text-[10px] text-cyan-200/80 font-cyber">
+          Highest Level: 1 / 100
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="overlay-backdrop hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center z-20">
+        <div class="text-3xl mb-2">⏸</div>
+        <h2 class="text-2xl font-cyber font-black text-cyan-300 neon-text mb-1">PAUSED</h2>
+        <p class="text-xs text-yellow-300 font-cyber tracking-widest mb-5">YUSUF AKHTAR EDITION</p>
+        <button id="resumeBtn" class="cyber-btn rounded-full px-8 py-3 font-cyber font-bold text-sm text-white uppercase mb-3">
+          ▶ Resume
+        </button>
+        <button id="pauseRestartBtn" class="hud-btn rounded-full px-7 py-2.5 font-cyber font-bold text-xs text-pink-300 uppercase">
+          ↻ Restart Game
+        </button>
+      </div>
+
+      <!-- Level Clear Overlay -->
+      <div id="levelOverlay" class="overlay-backdrop hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center z-20">
+        <div id="levelEmoji" class="text-4xl mb-2">🚀</div>
+        <h2 id="levelTitle" class="text-2xl font-cyber font-black text-yellow-300 neon-gold mb-1">LEVEL CLEAR!</h2>
+        <p id="levelSubtitle" class="text-xs sm:text-sm text-cyan-200 mb-3 max-w-xs">Awesome job, Yusuf Akhtar!</p>
+        <div id="rewardBox" class="hidden mb-4 px-4 py-2 rounded-xl bg-yellow-400/15 border border-yellow-300/60 text-xs font-cyber text-yellow-200">
+          🎨 New Background &amp; Ball Color!
+        </div>
+        <button id="nextLevelBtn" class="cyber-btn rounded-full px-8 py-3 font-cyber font-bold text-sm text-white uppercase">
+          Next Level ➔
+        </button>
+      </div>
+
+      <!-- Game Over / Victory Overlay -->
+      <div id="endOverlay" class="overlay-backdrop hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center z-20">
+        <div id="endEmoji" class="text-4xl mb-2">💥</div>
+        <h2 id="endTitle" class="text-2xl font-cyber font-black text-pink-400 neon-pink mb-1">GAME OVER</h2>
+        <p id="endSubtitle" class="text-xs text-yellow-300 font-cyber tracking-wider mb-4">YUSUF AKHTAR</p>
+        <div class="flex gap-3 mb-5">
+          <div class="rounded-xl bg-slate-900/90 border border-cyan-500/35 px-4 py-2">
+            <div class="text-[10px] text-cyan-300 uppercase font-semibold">Score</div>
+            <div id="finalScore" class="text-lg font-cyber font-black text-white">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-yellow-400/35 px-4 py-2">
+            <div class="text-[10px] text-yellow-300 uppercase font-semibold">Best</div>
+            <div id="finalBest" class="text-lg font-cyber font-black text-yellow-300">0</div>
+          </div>
+        </div>
+        <button id="playAgainBtn" class="cyber-btn rounded-full px-8 py-3 font-cyber font-bold text-sm text-white uppercase">
+          ↻ Play Again
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer Status -->
+    <footer class="px-3 py-1.5 bg-slate-950/85 border-t border-cyan-400/20 flex items-center justify-between text-[10px] text-cyan-200/80 shrink-0">
+      <span id="themeLabel" class="font-cyber tracking-wider text-yellow-300/90 truncate">THEME: CYBER NEON</span>
+      <span class="shrink-0 ml-2">Drag • Tap to Launch</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const gameShell = document.getElementById('gameShell');
+
+      const scoreEl = document.getElementById('scoreVal');
+      const highScoreEl = document.getElementById('highScoreVal');
+      const levelEl = document.getElementById('levelVal');
+      const livesEl = document.getElementById('livesVal');
+      const tierBadge = document.getElementById('tierBadge');
+      const bonusBadge = document.getElementById('bonusBadge');
+      const activePowersBar = document.getElementById('activePowersBar');
+      const toastBanner = document.getElementById('toastBanner');
+      const themeLabel = document.getElementById('themeLabel');
+      const bestLevelHint = document.getElementById('bestLevelHint');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const levelOverlay = document.getElementById('levelOverlay');
+      const endOverlay = document.getElementById('endOverlay');
+
+      const soundBtn = document.getElementById('soundBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const startBtn = document.getElementById('startBtn');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+      const nextLevelBtn = document.getElementById('nextLevelBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+
+      const levelEmoji = document.getElementById('levelEmoji');
+      const levelTitle = document.getElementById('levelTitle');
+      const levelSubtitle = document.getElementById('levelSubtitle');
+      const rewardBox = document.getElementById('rewardBox');
+      const endEmoji = document.getElementById('endEmoji');
+      const endTitle = document.getElementById('endTitle');
+      const endSubtitle = document.getElementById('endSubtitle');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalBestEl = document.getElementById('finalBest');
+
+      // ============================================================
+      // CONSTANTS & THEMES (Changed Every 5 Levels)
+      // ============================================================
+      const MAX_LEVELS = 100;
+      const MAX_PARTICLES = 96;
+      const MAX_FLOATING_TEXTS = 18;
+      const STORAGE_SCORE_KEY = 'shoot_bubble_yusuf_ult_score_v1';
+      const STORAGE_LVL_KEY = 'shoot_bubble_yusuf_ult_lvl_v1';
+
+      const NEON_COLORS = [
+        '#00f3ff', // cyan
+        '#ff00aa', // magenta
+        '#a855f7', // purple
+        '#facc15', // gold
+        '#22c55e', // green
+        '#fb7185', // coral
+        '#fb923c'  // orange
+      ];
+
+      // Background + Default Ball Color themes (changes every 5 levels)
+      const STAGE_THEMES = [
+        {
+          name: 'Cyber Neon',
+          bgTop: '#160b35', bgMid: '#090514', bgBot: '#04020a',
+          grid: 'rgba(0, 243, 255, 0.055)',
+          ball: { core: '#ffffff', mid: '#67e8f9', edge: '#0284c7', glow: '#00f3ff' }
+        },
+        {
+          name: 'Magenta Pulse',
+          bgTop: '#330a2d', bgMid: '#150417', bgBot: '#070109',
+          grid: 'rgba(255, 0, 170, 0.055)',
+          ball: { core: '#fdf2f8', mid: '#f472b6', edge: '#be185d', glow: '#ff00aa' }
+        },
+        {
+          name: 'Emerald Matrix',
+          bgTop: '#063324', bgMid: '#031510', bgBot: '#010806',
+          grid: 'rgba(34, 197, 94, 0.06)',
+          ball: { core: '#f0fdf4', mid: '#4ade80', edge: '#15803d', glow: '#22c55e' }
+        },
+        {
+          name: 'Solar Inferno',
+          bgTop: '#3a1a07', bgMid: '#1a0a03', bgBot: '#090301',
+          grid: 'rgba(251, 146, 60, 0.055)',
+          ball: { core: '#fff7ed', mid: '#fb923c', edge: '#c2410c', glow: '#f97316' }
+        },
+        {
+          name: 'Royal Indigo',
+          bgTop: '#1e104d', bgMid: '#0b0621', bgBot: '#04020d',
+          grid: 'rgba(168, 85, 247, 0.06)',
+          ball: { core: '#faf5ff', mid: '#c084fc', edge: '#7e22ce', glow: '#a855f7' }
+        },
+        {
+          name: 'Crimson Laser',
+          bgTop: '#3b0917', bgMid: '#17030a', bgBot: '#080103',
+          grid: 'rgba(251, 113, 133, 0.06)',
+          ball: { core: '#fff1f2', mid: '#fb7185', edge: '#be123c', glow: '#f43f5e' }
+        },
+        {
+          name: 'Deep Ocean',
+          bgTop: '#082f49', bgMid: '#041421', bgBot: '#02080d',
+          grid: 'rgba(56, 189, 248, 0.06)',
+          ball: { core: '#f0f9ff', mid: '#38bdf8', edge: '#0369a1', glow: '#0ea5e9' }
+        },
+        {
+          name: 'Golden Mirage',
+          bgTop: '#332806', bgMid: '#171102', bgBot: '#080601',
+          grid: 'rgba(250, 204, 21, 0.055)',
+          ball: { core: '#fefce8', mid: '#fde047', edge: '#ca8a04', glow: '#facc15' }
+        },
+        {
+          name: 'Teal Horizon',
+          bgTop: '#073333', bgMid: '#031717', bgBot: '#010a0a',
+          grid: 'rgba(45, 212, 191, 0.06)',
+          ball: { core: '#ecfeff', mid: '#2dd4bf', edge: '#0f766e', glow: '#14b8a6' }
+        },
+        {
+          name: 'Hyper Rainbow',
+          bgTop: '#240b36', bgMid: '#0c0519', bgBot: '#030108',
+          grid: 'rgba(255, 255, 255, 0.05)',
+          ball: { core: '#ffffff', mid: '#facc15', edge: '#ff00aa', glow: '#00f3ff', rainbow: true }
+        }
+      ];
+
+      function getStageTheme(lvl) {
+        const idx = Math.floor((lvl - 1) / 5) % STAGE_THEMES.length;
+        return STAGE_THEMES[idx];
+      }
+
+      // Bonus Levels: every 5 levels UP TO 85. NO bonus/bomb between 90–100!
+      function isBonusLevel(lvl) {
+        return lvl % 5 === 0 && lvl <= 85;
+      }
+
+      // ============================================================
+      // EXACT SPEED MILESTONES (px/sec, clamped dt — NEVER slows down!)
+      // ============================================================
+      function getBaseBallSpeed(lvl) {
+        if (lvl <= 50) {
+          // Levels 1–50: Crisp, fast base speed
+          return 380 + (lvl - 1) * 3.0;
+        } else if (lvl <= 59) {
+          // Levels 51–59: Noticeably faster ("50 ke baad thoda fast")
+          return 575 + (lvl - 51) * 8;
+        } else if (lvl <= 89) {
+          // Levels 60–89: Even faster ("60 par usse fast")
+          return 690 + (lvl - 60) * 5.2;
+        } else if (lvl <= 98) {
+          // Levels 90–98: Very fast ("90 ke bad aur zyada fast")
+          return 890 + (lvl - 90) * 14;
+        } else {
+          // Levels 99 & 100: Extremely fast ("99 aur 100 bahut fast")
+          return lvl === 99 ? 1080 : 1160;
+        }
+      }
+
+      function getEffectiveBallSpeed() {
+        const base = getBaseBallSpeed(level);
+        // "F" power-up boosts speed drastically for 10s
+        return fastBoostTimer > 0 ? Math.min(1380, base * 1.48) : base;
+      }
+
+      function getTierInfo(lvl) {
+        if (lvl >= 99) return { label: 'EXTREME', cls: 'bg-red-500/30 border-red-400 text-red-200' };
+        if (lvl >= 90) return { label: 'HYPER', cls: 'bg-fuchsia-500/30 border-fuchsia-400 text-fuchsia-200' };
+        if (lvl >= 60) return { label: 'TURBO', cls: 'bg-cyan-500/30 border-cyan-400 text-cyan-200' };
+        if (lvl > 50) return { label: 'FAST+', cls: 'bg-lime-500/30 border-lime-400 text-lime-200' };
+        return null;
+      }
+
+      // ============================================================
+      // WEB AUDIO API SOUND ENGINE (No external assets)
+      // ============================================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) audioCtx = new AudioCtx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (err) { /* ignore */ }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.07, slideTo = null) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          const now = audioCtx.currentTime;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(35, slideTo), now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (err) { /* ignore */ }
+      }
+
+      const sfx = {
+        paddle: () => playTone(260, 0.06, 'triangle', 0.08, 430),
+        wall: () => playTone(195, 0.04, 'sine', 0.04, 145),
+        brick: (c = 1) => playTone(380 + Math.min(c, 12) * 32, 0.065, 'square', 0.045, 620),
+        powerup: () => {
+          playTone(520, 0.08, 'triangle', 0.08, 860);
+          setTimeout(() => playTone(820, 0.12, 'sine', 0.08, 1240), 65);
+        },
+        extraLife: () => {
+          playTone(440, 0.08, 'triangle', 0.08, 660);
+          setTimeout(() => playTone(660, 0.08, 'triangle', 0.08, 880), 75);
+          setTimeout(() => playTone(880, 0.16, 'sine', 0.09, 1320), 150);
+        },
+        bomb: () => {
+          playTone(160, 0.35, 'sawtooth', 0.14, 42);
+          setTimeout(() => playTone(110, 0.42, 'square', 0.11, 30), 60);
+          setTimeout(() => playTone(620, 0.25, 'triangle', 0.08, 1180), 140);
+        },
+        loseLife: () => playTone(270, 0.25, 'sawtooth', 0.08, 70),
+        levelClear: () => {
+          playTone(523, 0.09, 'triangle', 0.08);
+          setTimeout(() => playTone(659, 0.09, 'triangle', 0.08), 85);
+          setTimeout(() => playTone(784, 0.09, 'triangle', 0.08), 170);
+          setTimeout(() => playTone(1046, 0.2, 'sine', 0.09), 255);
+        }
+      };
+
+      // ============================================================
+      // GAME STATE
+      // ============================================================
+      let width = 360;
+      let height = 560;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let gameState = 'START';
+      let score = 0;
+      let highScore = 0;
+      let highestLevel = 1;
+      let level = 1;
+      let lives = 3;
+      let combo = 0;
+      let animationId = null;
+      let lastFrameTime = 0;
+      let toastTimeout = null;
+      let rainbowHue = 0;
+      let shockwave = null; // Bomb explosion ring effect
+
+      // Power-Up Timers (seconds)
+      let widePaddleTimer = 0; // "W" — 12s
+      let fastBoostTimer = 0;  // "F" — 10s
+      let smileyTimer = 0;     // "M" — 15s
+
+      // Ball radius helper (relative to viewport)
+      function getBallRadius() {
+        return Math.max(7.5, Math.min(10, width * 0.023));
+      }
+
+      // EXACT PADDLE SIZE PROGRESSION (relative to ballDiameter = 2 * ballRadius)
+      function getBasePaddleWidth() {
+        const d = getBallRadius() * 2;
+        if (level <= 10) {
+          // Levels 1–10: Standard comfortable paddle width
+          return Math.max(92, Math.min(126, width * 0.30));
+        } else if (level <= 79) {
+          // Levels 11–79: Slightly smaller than base ("10 level ke bad thoda chota")
+          return Math.max(74, Math.min(100, width * 0.24));
+        } else if (level <= 89) {
+          // Levels 80–89: Roughly 5 balls wide ("80 ke bad paddle 5 bol barabar")
+          return 5 * d;
+        } else if (level <= 98) {
+          // Levels 90–98: Smaller (~3.5 balls wide)
+          return 3.5 * d;
+        } else {
+          // Levels 99 & 100: ONLY 2 balls wide ("99 or 100 bas 2 bol barabar")
+          return 2 * d;
+        }
+      }
+
+      function getTargetPaddleWidth() {
+        const base = getBasePaddleWidth();
+        // "W" capsule noticeably enlarges whatever the current level's paddle width is
+        return widePaddleTimer > 0 ? Math.min(width * 0.72, base * 1.65) : base;
+      }
+
+      const stars = Array.from({ length: 42 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.4 + 0.4,
+        speed: Math.random() * 0.026 + 0.012,
+        alpha: Math.random() * 0.6 + 0.25
+      }));
+
+      const paddle = {
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 14,
+        speed: 480 // px/sec keyboard speed
+      };
+
+      let balls = [];
+      let bricks = [];
+      let powerUps = [];
+      let particles = [];
+      let floatingTexts = [];
+      const keys = { left: false, right: false };
+
+      try {
+        highScore = parseInt(localStorage.getItem(STORAGE_SCORE_KEY), 10) || 0;
+        highestLevel = Math.max(1, parseInt(localStorage.getItem(STORAGE_LVL_KEY), 10) || 1);
+      } catch (err) {
+        highScore = 0;
+        highestLevel = 1;
+      }
+
+      function saveProgress() {
+        if (score > highScore) highScore = score;
+        if (level > highestLevel) highestLevel = level;
+        try {
+          localStorage.setItem(STORAGE_SCORE_KEY, String(highScore));
+          localStorage.setItem(STORAGE_LVL_KEY, String(highestLevel));
+        } catch (err) { /* ignore */ }
+      }
+
+      function showToast(msg, duration = 2200) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toastBanner.classList.add('hidden'), duration);
+      }
+
+      function applyThemeCSS() {
+        const th = getStageTheme(level);
+        gameShell.style.background = `radial-gradient(circle at 50% 0%, ${th.bgTop} 0%, ${th.bgMid} 58%, ${th.bgBot} 100%)`;
+        themeLabel.textContent = `THEME: ${th.name.toUpperCase()}`;
+      }
+
+      function updateActivePowersUI() {
+        const chips = [];
+        if (widePaddleTimer > 0) chips.push(`<span class="px-1.5 py-0.5 rounded bg-cyan-900/90 border border-cyan-300 text-[9px] font-cyber text-cyan-200">W ${Math.ceil(widePaddleTimer)}s</span>`);
+        if (fastBoostTimer > 0) chips.push(`<span class="px-1.5 py-0.5 rounded bg-red-900/90 border border-orange-300 text-[9px] font-cyber text-orange-200">F ${Math.ceil(fastBoostTimer)}s</span>`);
+        if (smileyTimer > 0) chips.push(`<span class="px-1.5 py-0.5 rounded bg-yellow-900/90 border border-yellow-300 text-[9px] font-cyber text-yellow-200">M ${Math.ceil(smileyTimer)}s</span>`);
+        if (balls.length > 1) chips.push(`<span class="px-1.5 py-0.5 rounded bg-purple-900/90 border border-fuchsia-300 text-[9px] font-cyber text-fuchsia-200">x${balls.length} BALLS</span>`);
+        activePowersBar.innerHTML = chips.join('');
+      }
+
+      function updateHUD() {
+        scoreEl.textContent = String(score);
+        highScoreEl.textContent = String(highScore);
+        levelEl.textContent = `${level} / ${MAX_LEVELS}`;
+        livesEl.textContent = `❤️ ${Math.max(0, lives)}`;
+        bestLevelHint.textContent = `Highest Level: ${highestLevel} / ${MAX_LEVELS}`;
+
+        if (isBonusLevel(level)) {
+          bonusBadge.classList.remove('hidden');
+        } else {
+          bonusBadge.classList.add('hidden');
+        }
+
+        const tier = getTierInfo(level);
+        if (tier) {
+          tierBadge.textContent = tier.label;
+          tierBadge.className = `px-1.5 py-0.5 rounded text-[9px] font-cyber font-black uppercase tracking-wider border ${tier.cls}`;
+        } else {
+          tierBadge.classList.add('hidden');
+        }
+
+        applyThemeCSS();
+        updateActivePowersUI();
+      }
+
+      // ============================================================
+      // CANVAS RESIZING
+      // ============================================================
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(260, Math.floor(rect.width));
+        height = Math.max(320, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        paddle.width = getTargetPaddleWidth();
+        paddle.y = height - 34;
+        paddle.x = Math.min(Math.max(paddle.x, 0), Math.max(0, width - paddle.width));
+
+        const r = getBallRadius();
+        for (const b of balls) {
+          b.radius = r;
+          b.x = Math.min(Math.max(b.x, r), width - r);
+          b.y = Math.min(Math.max(b.y, r), height - r);
+        }
+
+        if (bricks.length > 0 && gameState !== 'START') {
+          layoutBricks();
+        }
+      }
+
+      // ============================================================
+      // 100 PROCEDURAL LEVELS + BONUS BOMB (<= 85)
+      // ============================================================
+      function buildLevel(lvl) {
+        bricks = [];
+        powerUps = [];
+        shockwave = null;
+
+        const pattern = (lvl - 1) % 8;
+        const cols = lvl < 20 ? 6 : lvl < 50 ? 7 : 8;
+        const rows = Math.min(8, 4 + Math.floor(lvl / 22));
+        const midC = (cols - 1) / 2;
+        const midR = (rows - 1) / 2;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            let keep = true;
+            if (pattern === 1) keep = (r + c) % 2 === 0 || r === 0;
+            else if (pattern === 2) keep = Math.abs(c - midC) + Math.abs(r - midR) <= Math.max(midC, midR) + 0.5;
+            else if (pattern === 3) keep = Math.abs(c - midC) <= r + 1.1;
+            else if (pattern === 4) keep = r === 0 || r === rows - 1 || c === 0 || c === cols - 1 || (c % 2 === 0);
+            else if (pattern === 5) keep = Math.abs(r - (midR + Math.sin(c * 1.1 + lvl) * 1.4)) <= 1.8;
+            else if (pattern === 6) keep = r === 0 || r === rows - 1 || c === 0 || c === cols - 1 || (r === Math.floor(midR) && Math.abs(c - midC) < 1.2);
+            else if (pattern === 7) keep = r % 2 === 0 || c === 0 || c === cols - 1;
+
+            if (!keep) continue;
+
+            let hp = 1;
+            if (lvl >= 12 && r === 0) hp = 2;
+            if (lvl >= 35 && r <= 1 && (c + lvl) % 2 === 0) hp = 2;
+            if (lvl >= 65 && (r + c) % 3 === 0) hp = 2;
+            if (lvl >= 90 && r === 0 && c % 2 === 0) hp = 3;
+
+            const color = NEON_COLORS[(r + c + lvl) % NEON_COLORS.length];
+            bricks.push({
+              row: r, col: c, totalRows: rows, totalCols: cols,
+              x: 0, y: 0, w: 40, h: 18,
+              color, hp, maxHp: hp, alive: true, isBomb: false
+            });
+          }
+        }
+
+        if (bricks.length < 6) {
+          for (let c = 0; c < cols; c++) {
+            bricks.push({
+              row: 0, col: c, totalRows: rows, totalCols: cols,
+              x: 0, y: 0, w: 40, h: 18,
+              color: NEON_COLORS[c % NEON_COLORS.length],
+              hp: 1, maxHp: 1, alive: true, isBomb: false
+            });
+          }
+        }
+
+        // Place 1 glowing BOMB bubble/brick inside BONUS LEVELS (5, 10, ..., 85 ONLY!)
+        if (isBonusLevel(lvl)) {
+          const midIdx = Math.floor(bricks.length / 2);
+          bricks[midIdx].isBomb = true;
+          bricks[midIdx].hp = 1;
+          bricks[midIdx].maxHp = 1;
+          bricks[midIdx].color = '#facc15';
+        }
+
+        layoutBricks();
+      }
+
+      function layoutBricks() {
+        const sidePad = 12;
+        const topOffset = 50;
+        const gap = 4;
+        const maxGridHeight = Math.min(height * 0.43, 250);
+
+        for (const br of bricks) {
+          const w = (width - sidePad * 2 - gap * (br.totalCols - 1)) / br.totalCols;
+          const h = Math.max(14, Math.min(22, (maxGridHeight - gap * (br.totalRows - 1)) / br.totalRows));
+          br.w = w;
+          br.h = h;
+          br.x = sidePad + br.col * (w + gap);
+          br.y = topOffset + br.row * (h + gap);
+        }
+      }
+
+      // ============================================================
+      // BALLS, PARTICLES & 5 POWER-UP CAPSULES (W, I, F, M, Yusuf)
+      // ============================================================
+      function normalizeBallSpeed(ball, targetSpeed) {
+        const mag = Math.hypot(ball.vx, ball.vy);
+        if (mag < 0.001) {
+          ball.vx = targetSpeed * 0.58;
+          ball.vy = -targetSpeed * 0.81;
+          return;
+        }
+        ball.vx = (ball.vx / mag) * targetSpeed;
+        ball.vy = (ball.vy / mag) * targetSpeed;
+
+        // Prevent near-horizontal stuck loops
+        const minVy = targetSpeed * 0.25;
+        if (Math.abs(ball.vy) < minVy) {
+          const sy = ball.vy >= 0 ? 1 : -1;
+          const sx = ball.vx >= 0 ? 1 : -1;
+          ball.vy = sy * minVy;
+          ball.vx = sx * Math.sqrt(Math.max(1, targetSpeed * targetSpeed - ball.vy * ball.vy));
+        }
+      }
+
+      function createBall(x, y, vx, vy, stuck = false) {
+        return {
+          x, y, vx, vy,
+          radius: getBallRadius(),
+          stuck,
+          trail: []
+        };
+      }
+
+      function resetBallOnPaddle() {
+        balls = [];
+        paddle.width = getTargetPaddleWidth();
+        paddle.x = (width - paddle.width) / 2;
+
+        const speed = getEffectiveBallSpeed();
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        balls.push(
+          createBall(
+            paddle.x + paddle.width / 2,
+            paddle.y - getBallRadius() - 2,
+            speed * 0.55 * dir,
+            -speed * 0.835,
+            true
+          )
+        );
+      }
+
+      function launchStuckBalls() {
+        for (const b of balls) {
+          if (b.stuck) {
+            b.stuck = false;
+            sfx.paddle();
+          }
+        }
+      }
+
+      function spawnParticles(x, y, color, count = 8) {
+        if (particles.length >= MAX_PARTICLES) return;
+        const allowed = Math.min(count, MAX_PARTICLES - particles.length);
+        for (let i = 0; i < allowed; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 190 + 50;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 0.4 + Math.random() * 0.25,
+            maxLife: 0.65,
+            size: Math.random() * 2.8 + 1.4,
+            color
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = '#facc15') {
+        if (floatingTexts.length >= MAX_FLOATING_TEXTS) floatingTexts.shift();
+        floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+      }
+
+      function triggerBombExplosion(bx, by) {
+        sfx.bomb();
+        shockwave = { x: bx, y: by, r: 10, maxR: Math.max(width, height) * 1.15, alpha: 1 };
+        let destroyed = 0;
+        for (const br of bricks) {
+          if (!br.alive) continue;
+          br.alive = false;
+          destroyed++;
+          if (destroyed <= 12) {
+            spawnParticles(br.x + br.w / 2, br.y + br.h / 2, br.color, 6);
+          }
+        }
+        const bonusPts = destroyed * 25 + 200;
+        score += bonusPts;
+        spawnFloatingText(bx, by, `💣 BOOM! +${bonusPts}`, '#fde047');
+        showToast(`💣 BONUS BOMB! ALL BUBBLES BLASTED (+${bonusPts})`, 2400);
+        saveProgress();
+        updateHUD();
+      }
+
+      // Drop rate ~34% so players frequently see W, I, F, M, and Yusuf capsules
+      const POWER_TYPES = ['W', 'I', 'F', 'M', 'YUSUF'];
+      function maybeSpawnPowerUp(x, y) {
+        if (Math.random() > 0.34) return;
+        const type = POWER_TYPES[Math.floor(Math.random() * POWER_TYPES.length)];
+        powerUps.push({
+          x, y,
+          vy: 140 + Math.min(level, 100) * 0.85,
+          type
+        });
+      }
+
+      function activatePowerUp(type, x, y) {
+        if (type === 'W') {
+          sfx.powerup();
+          widePaddleTimer = 12.0;
+          const prevCenter = paddle.x + paddle.width / 2;
+          paddle.width = getTargetPaddleWidth();
+          paddle.x = Math.max(0, Math.min(width - paddle.width, prevCenter - paddle.width / 2));
+          score += 30;
+          spawnFloatingText(x, y, 'W: BIG PADDLE ↔', '#00f3ff');
+          showToast('W POWER! Paddle Bada Ho Gaya (12s)', 1800);
+        } else if (type === 'I') {
+          sfx.extraLife();
+          lives++;
+          score += 40;
+          spawnFloatingText(x, y, '+1 LIFE ❤️', '#4ade80');
+          showToast('I POWER! +1 Extra Life Mil Gayi!', 1800);
+        } else if (type === 'F') {
+          sfx.powerup();
+          fastBoostTimer = 10.0;
+          score += 50;
+          spawnFloatingText(x, y, 'F: VERY FAST ⚡', '#fb923c');
+          showToast('F POWER! Super Fast Speed (10s)!', 1800);
+        } else if (type === 'M') {
+          sfx.powerup();
+          smileyTimer = 15.0;
+          score += 35;
+          spawnFloatingText(x, y, 'M: SMILEY 😄', '#fde047');
+          showToast('M POWER! Balls Smiley Ho Gayi (15s)', 1800);
+        } else if (type === 'YUSUF') {
+          sfx.powerup();
+          score += 60;
+          spawnFloatingText(x, y, 'YUSUF: 3 BALLS! 🔥', '#e879f9');
+          showToast('YUSUF POWER! 3 Balls Active!', 2000);
+          const speed = getEffectiveBallSpeed();
+          for (const b of balls) b.stuck = false;
+          // Ensure exactly up to 3 active balls immediately
+          const src = balls[0] || createBall(paddle.x + paddle.width / 2, paddle.y - 16, speed * 0.5, -speed * 0.85, false);
+          while (balls.length < 3) {
+            const angleOffset = balls.length === 1 ? -0.55 : 0.55;
+            const baseAngle = Math.atan2(src.vy, src.vx) + angleOffset;
+            const nb = createBall(
+              src.x, src.y,
+              Math.cos(baseAngle) * speed,
+              -Math.abs(Math.sin(baseAngle) * speed),
+              false
+            );
+            normalizeBallSpeed(nb, speed);
+            balls.push(nb);
+          }
+        }
+        saveProgress();
+        updateHUD();
+      }
+
+      // ============================================================
+      // GAME FLOW
+      // ============================================================
+      function hideAllOverlays() {
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        levelOverlay.classList.add('hidden');
+        endOverlay.classList.add('hidden');
+      }
+
+      function startNewGame() {
+        initAudio();
+        score = 0;
+        level = 1;
+        lives = 3;
+        combo = 0;
+        widePaddleTimer = 0;
+        fastBoostTimer = 0;
+        smileyTimer = 0;
+        particles = [];
+        floatingTexts = [];
+
+        buildLevel(level);
+        resetBallOnPaddle();
+        hideAllOverlays();
+        gameState = 'PLAYING';
+        lastFrameTime = performance.now();
+        updateHUD();
+        showToast('LVL 1 / 100 • GOOD LUCK YUSUF!', 1800);
+      }
+
+      function togglePause() {
+        if (gameState === 'PLAYING') {
+          gameState = 'PAUSED';
+          pauseOverlay.classList.remove('hidden');
+        } else if (gameState === 'PAUSED') {
+          gameState = 'PLAYING';
+          lastFrameTime = performance.now();
+          pauseOverlay.classList.add('hidden');
+        }
+      }
+
+      function goToNextLevel() {
+        initAudio();
+        level++;
+        if (level > highestLevel) saveProgress();
+        widePaddleTimer = 0;
+        fastBoostTimer = 0;
+        particles = [];
+        floatingTexts = [];
+
+        buildLevel(level);
+        resetBallOnPaddle();
+        hideAllOverlays();
+        gameState = 'PLAYING';
+        lastFrameTime = performance.now();
+        updateHUD();
+
+        if (isBonusLevel(level)) {
+          showToast(`💣 BONUS LEVEL ${level}! HIT THE BOMB!`, 2600);
+        } else if ((level - 1) % 5 === 0) {
+          const th = getStageTheme(level);
+          showToast(`🎨 NEW THEME: ${th.name}!`, 2600);
+        } else if (level === 51) {
+          showToast('⚡ LEVEL 51! SPEED FAST HO GAYI!', 2400);
+        } else if (level === 60) {
+          showToast('🔥 LEVEL 60! TURBO SPEED!', 2400);
+        } else if (level === 80) {
+          showToast('🎯 LEVEL 80! 5-BALL PADDLE!', 2600);
+        } else if (level === 90) {
+          showToast('💥 LEVEL 90! HYPER SPEED • NO BONUS!', 2800);
+        } else if (level === 99) {
+          showToast('👑 LEVEL 99! MAX SPEED + 2-BALL PADDLE!', 3000);
+        } else if (level === 100) {
+          showToast('🏆 FINAL LEVEL 100! 2-BALL PADDLE!', 3200);
+        }
+      }
+
+      // ============================================================
+      // DELTA-TIME PHYSICS UPDATE (SUB-STEPPED AT HIGH SPEED)
+      // ============================================================
+      function update(dt) {
+        rainbowHue = (rainbowHue + dt * 165) % 360;
+
+        for (const s of stars) {
+          s.y += s.speed * dt;
+          if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+        }
+
+        if (shockwave) {
+          shockwave.r += Math.max(width, height) * 2.2 * dt;
+          shockwave.alpha = Math.max(0, 1 - shockwave.r / shockwave.maxR);
+          if (shockwave.alpha <= 0) shockwave = null;
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        // Keyboard movement
+        if (keys.left) paddle.x -= paddle.speed * dt;
+        if (keys.right) paddle.x += paddle.speed * dt;
+        paddle.x = Math.max(0, Math.min(width - paddle.width, paddle.x));
+
+        // Update Power-Up Timers
+        let uiDirty = false;
+        if (widePaddleTimer > 0) {
+          widePaddleTimer = Math.max(0, widePaddleTimer - dt);
+          if (widePaddleTimer === 0) {
+            const center = paddle.x + paddle.width / 2;
+            paddle.width = getTargetPaddleWidth();
+            paddle.x = Math.max(0, Math.min(width - paddle.width, center - paddle.width / 2));
+          }
+          uiDirty = true;
+        }
+        if (fastBoostTimer > 0) {
+          fastBoostTimer = Math.max(0, fastBoostTimer - dt);
+          uiDirty = true;
+        }
+        if (smileyTimer > 0) {
+          smileyTimer = Math.max(0, smileyTimer - dt);
+          uiDirty = true;
+        }
+        if (uiDirty) updateActivePowersUI();
+
+        const targetSpeed = getEffectiveBallSpeed();
+        // Sub-stepping guarantees zero tunneling even at 1380 px/s
+        const subSteps = targetSpeed > 950 ? 3 : targetSpeed > 650 ? 2 : 1;
+        const stepDt = dt / subSteps;
+
+        for (let i = balls.length - 1; i >= 0; i--) {
+          const b = balls[i];
+
+          if (b.stuck) {
+            b.x = paddle.x + paddle.width / 2;
+            b.y = paddle.y - b.radius - 2;
+            continue;
+          }
+
+          normalizeBallSpeed(b, targetSpeed);
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 6) b.trail.shift();
+
+          let ballLost = false;
+          for (let s = 0; s < subSteps; s++) {
+            b.x += b.vx * stepDt;
+            b.y += b.vy * stepDt;
+
+            // Walls
+            if (b.x - b.radius <= 0) {
+              b.x = b.radius; b.vx = Math.abs(b.vx); sfx.wall();
+            } else if (b.x + b.radius >= width) {
+              b.x = width - b.radius; b.vx = -Math.abs(b.vx); sfx.wall();
+            }
+            if (b.y - b.radius <= 0) {
+              b.y = b.radius; b.vy = Math.abs(b.vy); sfx.wall();
+            }
+
+            // Paddle collision
+            if (
+              b.vy > 0 &&
+              b.y + b.radius >= paddle.y &&
+              b.y - b.radius <= paddle.y + paddle.height &&
+              b.x + b.radius >= paddle.x &&
+              b.x - b.radius <= paddle.x + paddle.width
+            ) {
+              const hitPos = (b.x - (paddle.x + paddle.width / 2)) / (paddle.width / 2);
+              const clamped = Math.max(-0.92, Math.min(0.92, hitPos));
+              const angle = clamped * (Math.PI / 3);
+              b.vx = targetSpeed * Math.sin(angle);
+              b.vy = -Math.abs(targetSpeed * Math.cos(angle));
+              b.y = paddle.y - b.radius - 1;
+              combo = 0;
+              sfx.paddle();
+              spawnParticles(b.x, paddle.y, smileyTimer > 0 ? '#fde047' : '#00f3ff', 5);
+            }
+
+            // Brick collisions
+            for (const br of bricks) {
+              if (!br.alive) continue;
+              if (
+                b.x + b.radius > br.x &&
+                b.x - b.radius < br.x + br.w &&
+                b.y + b.radius > br.y &&
+                b.y - b.radius < br.y + br.h
+              ) {
+                if (br.isBomb) {
+                  br.alive = false;
+                  triggerBombExplosion(br.x + br.w / 2, br.y + br.h / 2);
+                  break;
+                }
+
+                const overlapL = b.x + b.radius - br.x;
+                const overlapR = br.x + br.w - (b.x - b.radius);
+                const overlapT = b.y + b.radius - br.y;
+                const overlapB = br.y + br.h - (b.y - b.radius);
+                const minO = Math.min(overlapL, overlapR, overlapT, overlapB);
+                if (minO === overlapL || minO === overlapR) b.vx = -b.vx;
+                else b.vy = -b.vy;
+
+                br.hp -= 1;
+                combo++;
+                sfx.brick(combo);
+
+                if (br.hp <= 0) {
+                  br.alive = false;
+                  const pts = (br.maxHp >= 2 ? 30 : 15) + Math.min(combo, 12) * 2;
+                  score += pts;
+                  spawnParticles(br.x + br.w / 2, br.y + br.h / 2, br.color, 7);
+                  spawnFloatingText(br.x + br.w / 2, br.y + br.h / 2, `+${pts}`, br.color);
+                  maybeSpawnPowerUp(br.x + br.w / 2, br.y + br.h / 2);
+                } else {
+                  score += 10;
+                  spawnParticles(br.x + br.w / 2, br.y + br.h / 2, '#ffffff', 4);
+                }
+
+                saveProgress();
+                updateHUD();
+                break;
+              }
+            }
+
+            if (b.y - b.radius > height) {
+              ballLost = true;
+              break;
+            }
+          }
+
+          if (ballLost) balls.splice(i, 1);
+        }
+
+        // Lost all balls
+        if (balls.length === 0) {
+          lives--;
+          sfx.loseLife();
+          updateHUD();
+          if (lives <= 0) {
+            saveProgress();
+            gameState = 'GAME_OVER';
+            endEmoji.textContent = '💥';
+            endTitle.textContent = 'GAME OVER';
+            endSubtitle.textContent = `REACHED LEVEL ${level} / 100`;
+            finalScoreEl.textContent = String(score);
+            finalBestEl.textContent = String(highScore);
+            endOverlay.classList.remove('hidden');
+            return;
+          } else {
+            resetBallOnPaddle();
+          }
+        }
+
+        // Update Falling Power-Ups
+        for (let i = powerUps.length - 1; i >= 0; i--) {
+          const p = powerUps[i];
+          p.y += p.vy * dt;
+          const halfW = p.type === 'YUSUF' ? 28 : 15;
+          const halfH = 12;
+
+          if (
+            p.y + halfH >= paddle.y &&
+            p.y - halfH <= paddle.y + paddle.height &&
+            p.x + halfW >= paddle.x &&
+            p.x - halfW <= paddle.x + paddle.width
+          ) {
+            activatePowerUp(p.type, p.x, paddle.y);
+            powerUps.splice(i, 1);
+            continue;
+          }
+
+          if (p.y - halfH > height) powerUps.splice(i, 1);
+        }
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 120 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update Floating Texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 48 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Level Clear Check
+        if (!bricks.some(br => br.alive)) {
+          sfx.levelClear();
+          saveProgress();
+          if (level >= MAX_LEVELS) {
+            gameState = 'VICTORY';
+            endEmoji.textContent = '🏆';
+            endTitle.textContent = '100/100 VICTORY!';
+            endSubtitle.textContent = 'ULTIMATE CHAMPION: YUSUF AKHTAR';
+            finalScoreEl.textContent = String(score);
+            finalBestEl.textContent = String(highScore);
+            endOverlay.classList.remove('hidden');
+          } else {
+            gameState = 'LEVEL_CLEAR';
+            const nextLvl = level + 1;
+            const bonusJustCleared = isBonusLevel(level);
+            levelEmoji.textContent = bonusJustCleared ? '💣' : '🚀';
+            levelTitle.textContent = bonusJustCleared ? `BONUS ${level} CLEAR!` : `LEVEL ${level} CLEAR!`;
+
+            if (level % 5 === 0) {
+              const nextTheme = getStageTheme(nextLvl);
+              rewardBox.textContent = `🎨 New Theme & Ball Color: ${nextTheme.name}!`;
+              rewardBox.classList.remove('hidden');
+            } else {
+              rewardBox.classList.add('hidden');
+            }
+
+            if (isBonusLevel(nextLvl)) {
+              levelSubtitle.textContent = `Next: BONUS LEVEL ${nextLvl} (💣 Bomb Included!)`;
+            } else if (nextLvl === 99 || nextLvl === 100) {
+              levelSubtitle.textContent = `Next: Level ${nextLvl} — MAX SPEED & 2-Ball Paddle!`;
+            } else if (nextLvl === 90) {
+              levelSubtitle.textContent = 'Next: Level 90 — HYPER SPEED (No Bonus)!';
+            } else if (nextLvl === 80) {
+              levelSubtitle.textContent = 'Next: Level 80 — Paddle shrinks to 5 Balls wide!';
+            } else if (nextLvl === 60) {
+              levelSubtitle.textContent = 'Next: Level 60 — TURBO SPEED!';
+            } else if (nextLvl === 51) {
+              levelSubtitle.textContent = 'Next: Level 51 — Faster Speed!';
+            } else {
+              levelSubtitle.textContent = `Next: Level ${nextLvl} / 100 • Keep going, Yusuf Akhtar!`;
+            }
+            levelOverlay.classList.remove('hidden');
+          }
+        }
+      }
+
+      // ============================================================
+      // RENDER
+      // ============================================================
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const th = getStageTheme(level);
+
+        // Background Grid
+        ctx.strokeStyle = th.grid;
+        ctx.lineWidth = 1;
+        for (let x = 0; x < width; x += 34) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+        }
+        for (let y = 0; y < height; y += 34) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+
+        // Stars
+        for (const s of stars) {
+          ctx.fillStyle = `rgba(224, 242, 254, ${s.alpha})`;
+          ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Watermark
+        ctx.save();
+        ctx.font = '900 17px Orbitron, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+        ctx.textAlign = 'center';
+        ctx.fillText('YUSUF AKHTAR', width / 2, height * 0.63);
+        ctx.restore();
+
+        // Bricks & Bonus Bomb
+        for (const br of bricks) {
+          if (!br.alive) continue;
+          if (br.isBomb) {
+            ctx.save();
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            roundRect(ctx, br.x, br.y, br.w, br.h, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💣', br.x + br.w / 2, br.y + br.h / 2 + 0.5);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = br.color;
+            roundRect(ctx, br.x, br.y, br.w, br.h, 5);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.26)';
+            roundRect(ctx, br.x + 2, br.y + 2, br.w - 4, br.h * 0.34, 2);
+            ctx.fill();
+            if (br.hp >= 2) {
+              ctx.strokeStyle = br.hp === 3 ? '#facc15' : '#ffffff';
+              ctx.lineWidth = br.hp === 3 ? 2 : 1.4;
+              roundRect(ctx, br.x + 1, br.y + 1, br.w - 2, br.h - 2, 4);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Bomb Shockwave Ring
+        if (shockwave) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${shockwave.alpha})`;
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(shockwave.x, shockwave.y, shockwave.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Falling Power-Up Capsules (W, I, F, M, Yusuf)
+        for (const p of powerUps) {
+          ctx.save();
+          let fill = '#083344', stroke = '#00f3ff', label = p.type, textCol = '#ecfeff', pw = 30;
+          if (p.type === 'W') { fill = '#083344'; stroke = '#22d3ee'; textCol = '#cffafe'; }
+          else if (p.type === 'I') { fill = '#064e3b'; stroke = '#84cc16'; textCol = '#ecfccb'; }
+          else if (p.type === 'F') { fill = '#7f1d1d'; stroke = '#fb923c'; textCol = '#ffedd5'; }
+          else if (p.type === 'M') { fill = '#713f12'; stroke = '#fde047'; textCol = '#fef9c3'; }
+          else if (p.type === 'YUSUF') { fill = '#581c87'; stroke = '#e879f9'; textCol = '#fae8ff'; label = 'Yusuf'; pw = 54; }
+
+          const ph = 22;
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          roundRect(ctx, p.x - pw / 2, p.y - ph / 2, pw, ph, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = p.type === 'YUSUF' ? '900 10px Orbitron, sans-serif' : '900 12px Orbitron, sans-serif';
+          ctx.fillStyle = textCol;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, p.x, p.y + 0.5);
+          ctx.restore();
+        }
+
+        // Paddle
+        ctx.save();
+        const padGrad = ctx.createLinearGradient(paddle.x, paddle.y, paddle.x + paddle.width, paddle.y);
+        if (widePaddleTimer > 0) {
+          padGrad.addColorStop(0, '#00f3ff'); padGrad.addColorStop(0.5, '#67e8f9'); padGrad.addColorStop(1, '#2563eb');
+        } else if (level >= 99) {
+          padGrad.addColorStop(0, '#ef4444'); padGrad.addColorStop(0.5, '#facc15'); padGrad.addColorStop(1, '#ff00aa');
+        } else {
+          padGrad.addColorStop(0, '#00f3ff'); padGrad.addColorStop(0.5, '#a855f7'); padGrad.addColorStop(1, '#ff00aa');
+        }
+        ctx.fillStyle = padGrad;
+        roundRect(ctx, paddle.x, paddle.y, paddle.width, paddle.height, 7);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        roundRect(ctx, paddle.x + 3, paddle.y + 2, Math.max(4, paddle.width - 6), 3, 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Balls
+        const bTheme = th.ball;
+        for (const b of balls) {
+          for (let t = 0; t < b.trail.length; t++) {
+            const pt = b.trail[t];
+            const ratio = (t + 1) / b.trail.length;
+            ctx.fillStyle = smileyTimer > 0
+              ? `rgba(250, 204, 21, ${ratio * 0.3})`
+              : fastBoostTimer > 0
+                ? `rgba(251, 146, 60, ${ratio * 0.35})`
+                : bTheme.rainbow
+                  ? `hsla(${rainbowHue}, 100%, 60%, ${ratio * 0.3})`
+                  : `${bTheme.glow}44`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, b.radius * ratio * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          if (smileyTimer > 0) {
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius + 1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(b.x - 3, b.y - 2, 1.4, 0, Math.PI * 2);
+            ctx.arc(b.x + 3, b.y - 2, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y + 0.5, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+          } else {
+            const bg = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, b.radius);
+            bg.addColorStop(0, bTheme.core);
+            bg.addColorStop(0.55, bTheme.rainbow ? `hsl(${rainbowHue}, 100%, 60%)` : bTheme.mid);
+            bg.addColorStop(1, bTheme.rainbow ? `hsl(${(rainbowHue + 90) % 360}, 100%, 45%)` : bTheme.edge);
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Texts
+        ctx.font = 'bold 11px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        for (const ft of floatingTexts) {
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        if (gameState === 'PLAYING' && balls.some(b => b.stuck)) {
+          ctx.font = '700 10.5px Orbitron, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.textAlign = 'center';
+          ctx.fillText('TAP OR SPACE TO LAUNCH', width / 2, paddle.y - 34);
+        }
+      }
+
+      function roundRect(context, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.arcTo(x + w, y, x + w, y + h, radius);
+        context.arcTo(x + w, y + h, x, y + h, radius);
+        context.arcTo(x, y + h, x, y, radius);
+        context.arcTo(x, y, x + w, y, radius);
+        context.closePath();
+      }
+
+      function gameLoop(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min(0.03, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        update(dt);
+        draw();
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      // ============================================================
+      // INPUT HANDLERS
+      // ============================================================
+      function setPaddleByClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        paddle.x = Math.max(0, Math.min(width - paddle.width, relX - paddle.width / 2));
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        initAudio();
+        if (gameState !== 'PLAYING') return;
+        setPaddleByClientX(e.clientX);
+        launchStuckBalls();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (gameState !== 'PLAYING') return;
+        if (e.pointerType === 'touch' || e.buttons > 0 || e.pointerType === 'mouse') {
+          setPaddleByClientX(e.clientX);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        if (e.key === ' ' && gameState === 'PLAYING') {
+          initAudio(); launchStuckBalls();
+        }
+        if ((e.key === 'p' || e.key === 'P') && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+          togglePause();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      });
+
+      startBtn.addEventListener('click', startNewGame);
+      playAgainBtn.addEventListener('click', startNewGame);
+      restartBtn.addEventListener('click', startNewGame);
+      pauseRestartBtn.addEventListener('click', startNewGame);
+      pauseBtn.addEventListener('click', togglePause);
+      resumeBtn.addEventListener('click', togglePause);
+      nextLevelBtn.addEventListener('click', goToNextLevel);
+
+      soundBtn.addEventListener('click', () => {
+        initAudio();
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        buildLevel(1);
+        resetBallOnPaddle();
+        updateHUD();
+        if (!animationId) animationId = requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
